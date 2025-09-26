@@ -72,8 +72,9 @@ const handleSubmit = async () => {
   try{
     const response = await api.post('/login', form)
     localStorage.setItem('token', response.data.token)
-    console.log(response.data)
+
     router.push('/')
+    
   }catch(err: any){
     console.error(err)
     errors.email = 'E-mail ou senha inválidos.'
