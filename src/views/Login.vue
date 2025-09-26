@@ -47,6 +47,7 @@
 <script setup lang="ts">
 import router from '@/router'
 import { api } from '@/services/api'
+import { setToken, token } from '@/stores/token'
 import { reactive } from 'vue'
 
 const form = reactive({ email: '', password: '' })
@@ -71,14 +72,13 @@ const handleSubmit = async () => {
 
   try{
     const response = await api.post('/login', form)
-    localStorage.setItem('token', response.data.token)
+    setToken(response.data.token)
 
     router.push('/')
-    
+
   }catch(err: any){
     console.error(err)
     errors.email = 'E-mail ou senha inválidos.'
   }
-  console.log('Dados do formulário de login:', form)
 }
 </script>

@@ -75,6 +75,7 @@
 <script setup lang="ts">
 import router from '@/router'
 import { api } from '@/services/api'
+import { setToken } from '@/stores/token'
 import { reactive } from 'vue'
 
 const form = reactive({
@@ -132,16 +133,13 @@ const handleSubmit = async () => {
   try {
     const response = await api.post('register', form)
 
-    localStorage.setItem('token', response.data.token)
+    setToken(response.data.token)
 
     router.push('/')
 
   } catch (err: any) {
 
-    
     console.log(err)
   }
-
-  console.log('Dados do formulário de registro:', form)
 }
 </script>
