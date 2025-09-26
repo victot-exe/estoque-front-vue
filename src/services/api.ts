@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { isLoading } from '../stores/loading'
+import { store } from '../store' // ajusta para o caminho do seu store
 
 export const api = axios.create({
   baseURL: 'http://localhost:8080/api',
@@ -8,10 +8,12 @@ export const api = axios.create({
 
 const publicRoutes = ['/login', '/register']
 
+// Interceptor de requisição
 api.interceptors.request.use(config => {
-  isLoading.value = true
+  // Ativa loading global
+  store.commit('setLoading', true)
 
-  const token = localStorage.getItem('token')
+  const token = store.state.token
   if (token && !publicRoutes.some(route => config.url?.endsWith(route))) {
     if (config.headers) {
       (config.headers as any)['Authorization'] = `Bearer ${token}`
@@ -20,17 +22,18 @@ api.interceptors.request.use(config => {
 
   return config
 }, error => {
-  isLoading.value = false
+  store.commit('setLoading', false)
   return Promise.reject(error)
 })
 
+// Interceptor de resposta
 api.interceptors.response.use(
   response => {
-    isLoading.value = false
+    store.commit('setLoading', false)
     return response
   },
   error => {
-    isLoading.value = false
+    store.commit('setLoading', false)
     return Promise.reject(error)
   }
 )
