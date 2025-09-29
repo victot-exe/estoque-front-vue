@@ -16,6 +16,13 @@
       >
         Registro
       </router-link>
+
+      <router-link
+      v-if="!isAuthRoute || isLoggedIn"
+      to="/"
+      >
+      Home
+    </router-link>
     </div>
     <div>
       <!-- Logout só aparece fora das páginas de login/register -->
