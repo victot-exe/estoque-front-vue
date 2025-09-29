@@ -137,6 +137,7 @@ const handleSubmit = async () => {
     router.push('/')
 
   } catch (err: any) {
+
     
     console.log(err)
   }
