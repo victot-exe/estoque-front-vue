@@ -19,7 +19,6 @@ const emit = defineEmits<{
 
 let produtoIdInterno = ref<number | null>(null)
 
-// Abrir modal
 const open = (produtoId: number) => {
   produtoIdInterno.value = produtoId
   form.evento = ''
@@ -28,10 +27,8 @@ const open = (produtoId: number) => {
   show.value = true
 }
 
-// Fechar modal
 const close = () => { show.value = false }
 
-// Criar venda
 const criarVenda = async () => {
   try {
     if (!produtoIdInterno.value) throw new Error('Produto não definido')
@@ -58,7 +55,7 @@ defineExpose({ open, close })
 
 <template>
   <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center">
-    <!-- overlay com blur -->
+
     <div
       class="absolute inset-0 backdrop-blur-sm bg-black/20"
       @click="close"

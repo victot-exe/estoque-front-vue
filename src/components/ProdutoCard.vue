@@ -10,26 +10,22 @@ const props = defineProps<{ produto: Produto }>()
 const expanded = ref(false)
 const toggle = () => { expanded.value = !expanded.value }
 
-// Modal Estoque
 const estoqueModalRef = ref<InstanceType<typeof EstoqueModal> | null>(null)
 const openEstoqueModal = () => {
   estoqueModalRef.value?.open?.(props.produto.produto_id)
 }
 
-// Modal Venda
 const vendaModalRef = ref<InstanceType<typeof VendaModal> | null>(null)
 const openVendaModal = () => {
   vendaModalRef.value?.open?.(props.produto.produto_id)
 }
 
-// Recebe evento de estoque criado
 const onEstoqueCreated = (novoEstoque: Estoque) => {
   props.produto.estoque.push(novoEstoque)
 }
 
-// Recebe evento de venda criada (opcional, se quiser atualizar alguma lista)
 const onVendaCreated = () => {
-  // Aqui você pode emitir algo para atualizar um dashboard de vendas se houver
+  //TODO arrumar o evento da venda
 }
 </script>
 
@@ -42,7 +38,6 @@ const onVendaCreated = () => {
       </div>
 
       <div class="flex space-x-2">
-        <!-- Botão Novo Estoque -->
         <button
           @click="openEstoqueModal"
           class="bg-green-500 hover:bg-green-600 px-3 py-1 rounded text-white text-sm transition"
@@ -50,7 +45,6 @@ const onVendaCreated = () => {
           Novo Estoque
         </button>
 
-        <!-- Botão Nova Venda -->
         <button
           @click="openVendaModal"
           class="bg-purple-500 hover:bg-purple-600 px-3 py-1 rounded text-white text-sm transition"
@@ -58,7 +52,6 @@ const onVendaCreated = () => {
           Nova Venda
         </button>
 
-        <!-- Toggle Estoques -->
         <button
           @click="toggle"
           class="text-blue-400 hover:text-blue-300 px-2 py-1 rounded text-sm transition"
@@ -78,7 +71,6 @@ const onVendaCreated = () => {
       />
     </div>
 
-    <!-- Modais -->
     <EstoqueModal ref="estoqueModalRef" @created="onEstoqueCreated" />
     <VendaModal ref="vendaModalRef" @created="onVendaCreated" />
   </div>
