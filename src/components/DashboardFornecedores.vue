@@ -9,13 +9,13 @@ const store = useStore()
 
 const fornecedores = computed(() => store.getters.fornecedores)
 
-
 const modalRef = ref<InstanceType<typeof FornecedorModal> | null>(null)
 
-onMounted(() => {
-  store.dispatch('fetchFornecedores')
+onMounted(() =>{
+  if (!store.state.fornecedores.length) {
+    store.dispatch('fetchFornecedores')
+  }
 })
-
 
 const onFornecedorCreated = (novoFornecedor: Fornecedor) => {
   store.commit('setFornecedores', [...store.state.fornecedores, novoFornecedor])
