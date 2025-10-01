@@ -1,43 +1,71 @@
 <script setup lang="ts">
-import ProdutoRow from './ProdutoRow.vue'
+import { useStore } from 'vuex'
+import { computed, ref } from 'vue'
+import type { Fornecedor, Produto } from '@/store' 
+import ProdutoCard from './ProdutoCard.vue'
+import ProdutoModal from './ProdutoModal.vue'
 
-interface Produto {
-  produto_id: number
-  produto: string
-  estoque: any[]
+
+const props = defineProps<{ fornecedor: Fornecedor }>()
+
+const store = useStore()
+
+const isLoading = computed(() => store.getters.isLoading)
+
+const expanded = ref(false)
+const toggle = () => { expanded.value = !expanded.value }
+
+const produtoModalRef = ref<InstanceType<typeof ProdutoModal> | null>(null)
+
+const openProdutoModal = () => {
+  produtoModalRef.value?.open?.(props.fornecedor.fornecedor_id)
 }
 
-interface Fornecedor {
-  fornecedor_id: number
-  fornecedor: string
-  produtos: Produto[]
+const onProdutoCreated = (novoProduto: Produto) => {
+  props.fornecedor.produtos.push(novoProduto)
 }
 
-defineProps<{ fornecedor: Fornecedor }>()
 </script>
 
 <template>
-  <div class="bg-gray-800 p-4 rounded-lg shadow mb-4">
-    <h2 class="text-2xl font-semibold mb-4 text-white">{{ fornecedor.fornecedor }}</h2>
+  <div class="bg-gray-800 rounded-lg shadow p-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-white text-lg font-semibold">{{ props.fornecedor.fornecedor }}</h3>
+        <p class="text-gray-300 text-sm">
+          Produtos: {{ props.fornecedor.produtos?.length ?? 0 }}
+        </p>
+      </div>
 
-    <div class="overflow-x-auto">
-      <table class="min-w-full text-left border border-gray-700">
-        <thead class="bg-gray-700">
-          <tr>
-            <th class="px-4 py-2 border-b border-gray-600 text-white">Produto</th>
-            <th class="px-4 py-2 border-b border-gray-600 text-white">Valor de Compra</th>
-            <th class="px-4 py-2 border-b border-gray-600 text-white">Valor de Venda</th>
-            <th class="px-4 py-2 border-b border-gray-600 text-white">Quantidade</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-700">
-          <ProdutoRow
-            v-for="produto in fornecedor.produtos"
-            :key="produto.produto_id"
-            :produto="produto"
-          />
-        </tbody>
-      </table>
+      <div class="flex space-x-2">
+
+        <button
+          @click="openProdutoModal"
+          class="bg-green-500 hover:bg-green-600 px-3 py-1 rounded text-white transition"
+          :disabled="isLoading"
+        >
+          Novo Produto
+        </button>
+
+        <button
+          @click="toggle"
+          class="text-blue-400 hover:text-blue-300 px-3 py-1 rounded transition"
+          :aria-expanded="expanded"
+        >
+          <span v-if="!expanded">Ver produtos ▸</span>
+          <span v-else>Fechar ▾</span>
+        </button>
+      </div>
     </div>
+
+    <div v-if="expanded" class="mt-4 space-y-3 border-l-2 border-gray-700 pl-4">
+      <ProdutoCard
+        v-for="produto in props.fornecedor.produtos || []"
+        :key="produto.produto_id"
+        :produto="produto"
+      />
+    </div>
+
+    <ProdutoModal ref="produtoModalRef" @created="onProdutoCreated" />
   </div>
 </template>

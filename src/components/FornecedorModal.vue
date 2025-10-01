@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref, reactive, defineEmits, defineExpose } from 'vue'
 import { api } from '@/services/api'
+import type { Fornecedor } from '@/store'
 
 const show = ref(false)
 const isLoading = ref(false)
+
+
 
 const form = reactive({
   nome: '',
@@ -11,7 +14,7 @@ const form = reactive({
 })
 
 const emit = defineEmits<{
-  (e: 'created'): void
+  (e: 'created', fornecedor: Fornecedor): void
 }>()
 
 const open = () => { show.value = true }
@@ -20,11 +23,16 @@ const close = () => { show.value = false }
 const criarFornecedor = async () => {
   try {
     isLoading.value = true
-    // envia body { nome, telefone }
-    await api.post('/fornecedores', { nome: form.nome, telefone: form.telefone })
-    // emite evento para o pai recarregar a lista
-    emit('created')
-    // limpa e fecha
+    const {data} = await api.post('/fornecedores', { nome: form.nome, telefone: form.telefone })
+
+    const fornecedorParaComponent: Fornecedor = {
+      fornecedor_id: data.id,
+      fornecedor: data.nome,
+      produtos: []
+    }
+
+    emit('created', fornecedorParaComponent)
+
     form.nome = ''
     form.telefone = ''
     close()
@@ -35,13 +43,12 @@ const criarFornecedor = async () => {
   }
 }
 
-// expõe métodos para o pai controlar o modal via ref
 defineExpose({ open, close })
 </script>
 
 <template>
   <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center">
-    <!-- overlay com blur em vez de fundo preto -->
+    
     <div
       class="absolute inset-0 backdrop-blur-sm bg-black/20"
       @click="close"

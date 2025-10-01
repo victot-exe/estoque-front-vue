@@ -1,14 +1,24 @@
+import { api } from '@/services/api';
 import { createStore } from 'vuex'
+
+export interface Item { id: number; validade: string; valorDeCompra: string; valorDeVenda: string; quantidade: number }
+export interface GrupoVenda { valorDeVenda: string; quantidade_total: number; itens: Item[] }
+export interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[] }
+export interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
+export interface Produto { produto_id: number; produto: string; estoque: Estoque[] }
+export interface Fornecedor { fornecedor_id: number; fornecedor: string; produtos: Produto[] }
 
 export interface State {
   token: string | null
   isLoading: boolean
+  fornecedores: Fornecedor[]
 }
 
 export const store = createStore<State>({
   state: {
     token: localStorage.getItem('token'),
-    isLoading: false
+    isLoading: false,
+    fornecedores: []
   },
   mutations: {
     setToken(state, token: string) {
@@ -21,9 +31,27 @@ export const store = createStore<State>({
     },
     setLoading(state, status: boolean) {
       state.isLoading = status
+    },
+    setFornecedores(state, fornecedores: Fornecedor[]) {
+    state.fornecedores = fornecedores
+    },
+    clearFornecedores(state) {
+      state.fornecedores = []
     }
   },
+  
   actions: {
+    async fetchFornecedores({ commit }) {
+      try {
+        commit('setLoading', true)
+        const response = await api.get('/fornecedores/all-informations')
+        commit('setFornecedores', response.data)
+      } catch (err) {
+        console.error('Erro ao buscar fornecedores:', err)
+      } finally {
+        commit('setLoading', false)
+      }
+    },
     login({ commit }, token: string) {
       commit('setToken', token)
     },
@@ -36,6 +64,7 @@ export const store = createStore<State>({
   },
   getters: {
     isLoggedIn: state => !!state.token,
-    isLoading: state => state.isLoading
+    isLoading: state => state.isLoading,
+    fornecedores: state => state.fornecedores
   }
 })
