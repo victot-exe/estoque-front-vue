@@ -1,4 +1,5 @@
 import { api } from '@/services/api';
+import axios from 'axios';
 import { createStore } from 'vuex'
 
 export interface Item { id: number; validade: string; valorDeCompra: string; valorDeVenda: string; quantidade: number }
@@ -43,13 +44,23 @@ export const store = createStore<State>({
   actions: {
     async fetchFornecedores({ commit }) {
       try {
-        commit('setLoading', true)
         const response = await api.get('/fornecedores/all-informations')
         commit('setFornecedores', response.data)
       } catch (err) {
         console.error('Erro ao buscar fornecedores:', err)
-      } finally {
-        commit('setLoading', false)
+      }
+    },
+    async fetchFornecedoresWithoutLoading( {commit }){
+      try{
+        const response = await axios.get('http://localhost:8080/api/fornecedores/all-informations',{
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        })
+        commit('setFornecedores', response.data)
+      }catch (err){
+        console.error('Erro ao buscar fornecedores:', err)
       }
     },
     login({ commit }, token: string) {

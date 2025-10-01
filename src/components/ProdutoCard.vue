@@ -4,11 +4,14 @@ import EstoqueCard from './EstoqueCard.vue'
 import EstoqueModal from './EstoqueModal.vue'
 import VendaModal from './VendaModal.vue'
 import type { Produto, Estoque } from '@/store'
+import { useStore } from 'vuex'
 
 const props = defineProps<{ produto: Produto }>()
 
 const expanded = ref(false)
 const toggle = () => { expanded.value = !expanded.value }
+
+const store = useStore();
 
 const estoqueModalRef = ref<InstanceType<typeof EstoqueModal> | null>(null)
 const openEstoqueModal = () => {
@@ -25,7 +28,7 @@ const onEstoqueCreated = (novoEstoque: Estoque) => {
 }
 
 const onVendaCreated = () => {
-  //TODO arrumar o evento da venda
+  store.dispatch('fetchFornecedoresWithoutLoading')//TODO fazer uma função que faz o fetch mas sem definir o isLoading como true
 }
 </script>
 
