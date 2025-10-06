@@ -1,4 +1,5 @@
 import { api } from '@/services/api';
+import axios from 'axios';
 import { createStore } from 'vuex'
 
 export interface Item { id: number; validade: string; valorDeCompra: string; valorDeVenda: string; quantidade: number }
@@ -7,18 +8,24 @@ export interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[]
 export interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
 export interface Produto { produto_id: number; produto: string; estoque: Estoque[] }
 export interface Fornecedor { fornecedor_id: number; fornecedor: string; produtos: Produto[] }
+export interface EventoEstoque {estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string
+}
 
+export interface EventoAgrupado {evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[]
+}
 export interface State {
   token: string | null
   isLoading: boolean
   fornecedores: Fornecedor[]
+  eventos: EventoAgrupado[]
 }
 
 export const store = createStore<State>({
   state: {
     token: localStorage.getItem('token'),
     isLoading: false,
-    fornecedores: []
+    fornecedores: [],
+    eventos: [],
   },
   mutations: {
     setToken(state, token: string) {
@@ -37,19 +44,43 @@ export const store = createStore<State>({
     },
     clearFornecedores(state) {
       state.fornecedores = []
+    },
+    setEventos(state, eventos: EventoAgrupado[]) {
+      state.eventos = eventos
+    },
+    clearEventos(state) {
+      state.eventos = []
     }
   },
   
   actions: {
+    async fetchEventos({ commit }) {
+      try {
+        const response = await api.get('/eventos') // <-- rota do seu service
+        commit('setEventos', response.data)
+      } catch (err) {
+        console.error('Erro ao buscar eventos:', err)
+      }
+    },
     async fetchFornecedores({ commit }) {
       try {
-        commit('setLoading', true)
         const response = await api.get('/fornecedores/all-informations')
         commit('setFornecedores', response.data)
       } catch (err) {
         console.error('Erro ao buscar fornecedores:', err)
-      } finally {
-        commit('setLoading', false)
+      }
+    },
+    async fetchFornecedoresWithoutLoading( {commit }){
+      try{
+        const response = await axios.get('http://localhost:8080/api/fornecedores/all-informations',{
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        })
+        commit('setFornecedores', response.data)
+      }catch (err){
+        console.error('Erro ao buscar fornecedores:', err)
       }
     },
     login({ commit }, token: string) {
@@ -65,6 +96,7 @@ export const store = createStore<State>({
   getters: {
     isLoggedIn: state => !!state.token,
     isLoading: state => state.isLoading,
-    fornecedores: state => state.fornecedores
+    fornecedores: state => state.fornecedores,
+    eventos: state => state.eventos
   }
 })
