@@ -7,18 +7,32 @@ import type { Fornecedor } from '@/store'
 
 const store = useStore()
 
-const fornecedores = computed(() => store.getters.fornecedores)
-
 const modalRef = ref<InstanceType<typeof FornecedorModal> | null>(null)
+const selectedFornecedorId = ref<number | null>(null)
 
-onMounted(() =>{
+const fornecedoresDropdown = computed(() => store.state.fornecedoresSimples)
+
+const fornecedoresExibicao = computed(() => {
+  if (selectedFornecedorId.value === null) {
+    return store.getters.fornecedores
+  }
+  return store.getters.fornecedores.filter(
+    (f: Fornecedor) => f.fornecedor_id === selectedFornecedorId.value
+  )
+})
+
+onMounted(() => {
   if (!store.state.fornecedores.length) {
     store.dispatch('fetchFornecedores')
   }
+  if (!store.state.fornecedoresSimples.length) {
+    store.dispatch('fetchFornecedoresDropdownList')
+  }
 })
 
-const onFornecedorCreated = (novoFornecedor: Fornecedor) => {
-  store.commit('setFornecedores', [...store.state.fornecedores, novoFornecedor])
+const onFornecedorCreated = () => {
+  store.dispatch('fetchFornecedoresWithoutLoading')
+  store.dispatch('fetchFornecedoresDropdownList')
 }
 
 const openModal = () => {
@@ -39,9 +53,32 @@ const openModal = () => {
       </button>
     </div>
 
+    <div class="mb-8">
+        <label for="fornecedor-select" class="block text-sm font-medium mb-2">Filtrar por Fornecedor:</label>
+        <select
+            id="fornecedor-select"
+            v-model="selectedFornecedorId"
+            class="block w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50 text-white"
+        >
+            <option :value="null">-- Mostrar Todos --</option>
+            <option 
+                v-for="fornecedor in fornecedoresDropdown" 
+                :key="fornecedor.id" 
+                :value="fornecedor.id"
+            >
+                {{ fornecedor.nome }}
+            </option>
+        </select>
+    </div>
+
     <div class="space-y-4">
+      <div v-if="!fornecedoresExibicao.length" class="text-center py-10 text-gray-400">
+        Nenhum fornecedor encontrado.
+      </div>
+
       <FornecedorCard
-        v-for="fornecedor in fornecedores"
+        v-else
+        v-for="fornecedor in fornecedoresExibicao"
         :key="fornecedor.fornecedor_id"
         :fornecedor="fornecedor"
       />
@@ -49,7 +86,7 @@ const openModal = () => {
 
     <FornecedorModal 
       ref="modalRef" 
-      @created="(fornecedor: Fornecedor) => onFornecedorCreated(fornecedor)" 
+      @created="onFornecedorCreated" 
     />
   </div>
 </template>

@@ -8,10 +8,9 @@ const store = useStore()
 const eventos = computed<EventoAgrupado[]>(() => store.getters.eventos)
 
 onMounted(() => {
-  if (!store.state.eventos.length) {
     store.dispatch('fetchEventos')
-  }
 })
+
 </script>
 
 <template>

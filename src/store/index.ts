@@ -8,15 +8,15 @@ export interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[]
 export interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
 export interface Produto { produto_id: number; produto: string; estoque: Estoque[] }
 export interface Fornecedor { fornecedor_id: number; fornecedor: string; produtos: Produto[] }
-export interface EventoEstoque {estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string
-}
+export interface EventoEstoque {estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string }
+export interface FornecedorSimples { id: number; nome: string }
 
-export interface EventoAgrupado {evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[]
-}
+export interface EventoAgrupado {evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[] }
 export interface State {
   token: string | null
   isLoading: boolean
   fornecedores: Fornecedor[]
+  fornecedoresSimples: FornecedorSimples[]
   eventos: EventoAgrupado[]
 }
 
@@ -25,6 +25,7 @@ export const store = createStore<State>({
     token: localStorage.getItem('token'),
     isLoading: false,
     fornecedores: [],
+    fornecedoresSimples: [],
     eventos: [],
   },
   mutations: {
@@ -50,13 +51,21 @@ export const store = createStore<State>({
     },
     clearEventos(state) {
       state.eventos = []
-    }
+    },
+    setFornecedoresSimples(state, listaSimples: FornecedorSimples[]){
+      state.fornecedoresSimples = listaSimples
+    },
   },
   
   actions: {
     async fetchEventos({ commit }) {
       try {
-        const response = await api.get('/eventos') // <-- rota do seu service
+        const response = await axios.get('http://localhost:8080/api/eventos', {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        })
         commit('setEventos', response.data)
       } catch (err) {
         console.error('Erro ao buscar eventos:', err)
@@ -65,7 +74,7 @@ export const store = createStore<State>({
     async fetchFornecedores({ commit }) {
       try {
         const response = await api.get('/fornecedores/all-informations')
-        commit('setFornecedores', response.data)
+        commit('setFornecedores', response.data.data)
       } catch (err) {
         console.error('Erro ao buscar fornecedores:', err)
       }
@@ -78,7 +87,7 @@ export const store = createStore<State>({
             Authorization: `Bearer ${localStorage.getItem('token')}`
           }
         })
-        commit('setFornecedores', response.data)
+        commit('setFornecedores', response.data.data)
       }catch (err){
         console.error('Erro ao buscar fornecedores:', err)
       }
@@ -91,12 +100,28 @@ export const store = createStore<State>({
     },
     setLoading({ commit }, status: boolean) {
       commit('setLoading', status)
+    },
+    async fetchFornecedoresDropdownList({commit}){
+      try{
+        const response = await api.get('/fornecedores')
+
+        const simpleList: FornecedorSimples[] = response.data.data.map((f: any) =>({
+          id: f.id,
+          nome: f.nome
+        }))
+        
+        commit('setFornecedoresSimples', simpleList)
+      }
+      catch (err){
+        console.error('Erro ao buscar lista de fornecedores para dropdown:', err)
+      }
     }
   },
   getters: {
     isLoggedIn: state => !!state.token,
     isLoading: state => state.isLoading,
     fornecedores: state => state.fornecedores,
+    fornecedoresSimples: state => state.fornecedoresSimples,
     eventos: state => state.eventos
   }
 })
