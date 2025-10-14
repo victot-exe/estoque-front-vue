@@ -8,7 +8,7 @@ export interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[]
 export interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
 export interface Produto { produto_id: number; produto: string; estoque: Estoque[] }
 export interface Fornecedor { fornecedor_id: number; fornecedor: string; produtos: Produto[] }
-export interface EventoEstoque { estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string }
+export interface EventoEstoque { evento_id: number; estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string }
 export interface FornecedorSimples { id: number; nome: string }
 export interface EventoAgrupado { evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[] }
 
@@ -126,6 +126,15 @@ export const store = createStore<State>({
         commit('setLoading', false)
       }
     },
+    async deleteEvento({ dispatch }, eventoId: number) {
+    try {
+      await api.delete(`/eventos/${eventoId}`);
+      dispatch('fetchEventos');
+    } catch (err) {
+      console.error('Erro ao desfazer venda:', err);
+      throw err;
+    }
+  },
   },
   getters: {
     isLoggedIn: state => !!state.token,

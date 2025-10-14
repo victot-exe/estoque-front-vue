@@ -1,20 +1,43 @@
 <script setup lang="ts">
-import type { EventoAgrupado, EventoEstoque } from '@/store'
+import type { EventoAgrupado } from '@/store'
+import { useStore } from 'vuex'
 
 const props = defineProps<{ evento: EventoAgrupado }>()
+const store = useStore()
+
+const handleDesfazerVenda = async () => {
+  if (confirm('Tem certeza que deseja desfazer esta venda?')) {
+    props.evento.estoques.forEach(async estoque => {
+      try {
+        await store.dispatch('deleteEvento', estoque.evento_id)
+    } catch (error) {
+      alert('Não foi possível desfazer a venda.')
+    }
+    });
+    
+  }
+}
 </script>
 
 <template>
   <div class="bg-gray-800 rounded-lg p-4 shadow">
-    <div class="flex justify-between items-center mb-2">
+    <div class="flex justify-between items-start mb-2">
       <div>
         <h2 class="text-lg font-semibold">{{ props.evento.evento }}</h2>
         <p class="text-sm text-gray-400">
           Data: {{ new Date(props.evento.dataDoEvento).toLocaleDateString() }}
         </p>
       </div>
-      <div class="text-green-400 font-bold">
-        Total: {{ props.evento.quantidadeTotal }}
+      <div class="text-right">
+        <div class="text-green-400 font-bold mb-2">
+          Total: {{ props.evento.quantidadeTotal }}
+        </div>
+        <button
+          @click="handleDesfazerVenda"
+          class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-1 px-3 rounded-md transition-colors"
+        >
+          Desfazer
+        </button>
       </div>
     </div>
 
