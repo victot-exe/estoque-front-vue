@@ -1,9 +1,27 @@
 <script setup lang="ts">
-interface GrupoVenda { valorDeVenda: string; quantidade_total: number; itens: any[] }
-interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[] }
-interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
+import type { Estoque, GrupoVenda } from '@/store'
+import { useStore } from 'vuex'
+import VendaEstoqueModal from './VendaEstoqueModal.vue'
+import { ref } from 'vue'
 
 const props = defineProps<{ estoque: Estoque }>()
+const store = useStore();
+
+const vendaEstoqueModalRef = ref<InstanceType<typeof VendaEstoqueModal> | null>(null)
+
+const openVendaModal = (grupoVenda: GrupoVenda) =>{
+  if(grupoVenda.itens && grupoVenda.itens.length > 0){
+    const estoqueId  = grupoVenda.itens[0].id
+    vendaEstoqueModalRef.value?.open?.(estoqueId)
+    
+  }else{
+    console.error("Sem id disponível")
+  }
+}
+
+const onVendaCreated = () =>{
+  store.dispatch('fetchFornecedoresWithoutLoading')
+}
 </script>
 
 <template>
@@ -26,6 +44,7 @@ const props = defineProps<{ estoque: Estoque }>()
             <tr class="text-left text-gray-200/80">
               <th class="pb-1">Venda</th>
               <th class="pb-1">Quantidade</th>
+              <th class="pb-1">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -36,10 +55,18 @@ const props = defineProps<{ estoque: Estoque }>()
             >
               <td class="py-1 text-gray-100">{{ venda.valorDeVenda }}</td>
               <td class="py-1 text-gray-100">{{ venda.quantidade_total }}</td>
+              <td class="py-1 text-gray-100">
+                <button
+                  @click="openVendaModal(venda)"
+                  class="bg-purple-500 hover:bg-purple-600 px-2 py-1 rounded text-white text-xs transition"
+                  >
+                    Vender</button>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
+    <VendaEstoqueModal ref="vendaEstoqueModalRef" @created="onVendaCreated" />
   </div>
 </template>

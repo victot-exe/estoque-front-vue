@@ -8,10 +8,10 @@ export interface GrupoCompra { valorDeCompra: string; grupos_venda: GrupoVenda[]
 export interface Estoque { validade: string; grupos_compra: GrupoCompra[] }
 export interface Produto { produto_id: number; produto: string; estoque: Estoque[] }
 export interface Fornecedor { fornecedor_id: number; fornecedor: string; produtos: Produto[] }
-export interface EventoEstoque {estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string }
+export interface EventoEstoque { estoque_id: number; quantidade: number; produto_id: number; produto: string; validade: string }
 export interface FornecedorSimples { id: number; nome: string }
+export interface EventoAgrupado { evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[] }
 
-export interface EventoAgrupado {evento: string; dataDoEvento: string; quantidadeTotal: number; estoques: EventoEstoque[] }
 export interface State {
   token: string | null
   isLoading: boolean
@@ -115,7 +115,17 @@ export const store = createStore<State>({
       catch (err){
         console.error('Erro ao buscar lista de fornecedores para dropdown:', err)
       }
-    }
+    },
+    async realizarVendaEstoque({ commit }, payload: { evento: string; dataDoEvento: string; estoque_id: number; quantidade: number }) {
+      try {
+        await api.post('/eventos/venda-unitaria', payload)
+      } catch (err) {
+        console.error('Erro ao criar evento de venda:', err)
+        throw err
+      } finally {
+        commit('setLoading', false)
+      }
+    },
   },
   getters: {
     isLoggedIn: state => !!state.token,
