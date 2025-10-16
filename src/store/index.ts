@@ -23,7 +23,7 @@ export interface State {
 
 export const store = createStore<State>({
   state: {
-    token: localStorage.getItem('token'),
+    token: null,
     isLoading: false,
     fornecedores: [],
     fornecedoresSimples: [],
@@ -68,12 +68,7 @@ export const store = createStore<State>({
   actions: {
     async fetchEventos({ commit }) {
       try {
-        const response = await axios.get('http://localhost:8080/api/eventos', {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('token')}`
-          }
-        })
+        const response = await api.get('/eventos')
         commit('setEventos', response.data)
       } catch (err) {
         console.error('Erro ao buscar eventos:', err)
@@ -92,7 +87,7 @@ export const store = createStore<State>({
         const response = await axios.get('http://localhost:8080/api/fornecedores/all-informations',{
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('token')}`
+            Authorization: `Bearer ${this.state.token}`
           }
         })
         commit('setFornecedores', response.data.data)

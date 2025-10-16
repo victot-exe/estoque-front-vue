@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { store } from '../store'
+import router from '../router' // Importe o seu roteador Vue
 
 export const api = axios.create({
   baseURL: 'http://localhost:8080/api',
@@ -9,7 +10,6 @@ export const api = axios.create({
 const publicRoutes = ['/login', '/register']
 
 api.interceptors.request.use(config => {
-
   store.commit('setLoading', true)
 
   const token = store.state.token
@@ -32,6 +32,10 @@ api.interceptors.response.use(
   },
   error => {
     store.commit('setLoading', false)
+    if (error.response && error.response.status === 401) {
+      store.commit('clearToken')
+      router.push('/login')
+    }
     return Promise.reject(error)
   }
 )
