@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { store } from '../store' // ajusta para o caminho do seu store
+import { store } from '../store'
 
 export const api = axios.create({
   baseURL: 'http://localhost:8080/api',
@@ -8,9 +8,8 @@ export const api = axios.create({
 
 const publicRoutes = ['/login', '/register']
 
-// Interceptor de requisição
 api.interceptors.request.use(config => {
-  // Ativa loading global
+
   store.commit('setLoading', true)
 
   const token = store.state.token
@@ -26,7 +25,6 @@ api.interceptors.request.use(config => {
   return Promise.reject(error)
 })
 
-// Interceptor de resposta
 api.interceptors.response.use(
   response => {
     store.commit('setLoading', false)

@@ -18,6 +18,7 @@ export interface State {
   fornecedores: Fornecedor[]
   fornecedoresSimples: FornecedorSimples[]
   eventos: EventoAgrupado[]
+  firstTime: boolean
 }
 
 export const store = createStore<State>({
@@ -27,6 +28,7 @@ export const store = createStore<State>({
     fornecedores: [],
     fornecedoresSimples: [],
     eventos: [],
+    firstTime: localStorage.getItem('firstTime') === null,
   },
   mutations: {
     setToken(state, token: string) {
@@ -55,6 +57,12 @@ export const store = createStore<State>({
     setFornecedoresSimples(state, listaSimples: FornecedorSimples[]){
       state.fornecedoresSimples = listaSimples
     },
+    setFirstTime(state, firstTime: boolean) {
+      state.firstTime = firstTime
+      if (!firstTime) {
+        localStorage.setItem('firstTime', 'false')
+      }
+    }
   },
   
   actions: {
@@ -127,20 +135,24 @@ export const store = createStore<State>({
       }
     },
     async deleteEvento({ dispatch }, eventoId: number) {
-    try {
-      await api.delete(`/eventos/${eventoId}`);
-      dispatch('fetchEventos');
-    } catch (err) {
-      console.error('Erro ao desfazer venda:', err);
-      throw err;
+      try {
+        await api.delete(`/eventos/${eventoId}`);
+        dispatch('fetchEventos');
+      } catch (err) {
+        console.error('Erro ao desfazer venda:', err);
+        throw err;
+      }
+    },
+    setFirstTime({commit}, status: boolean){
+      commit('setFirstTime', status)
     }
-  },
   },
   getters: {
     isLoggedIn: state => !!state.token,
     isLoading: state => state.isLoading,
     fornecedores: state => state.fornecedores,
     fornecedoresSimples: state => state.fornecedoresSimples,
-    eventos: state => state.eventos
+    eventos: state => state.eventos,
+    firstTime: state => state.firstTime
   }
 })

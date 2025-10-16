@@ -22,12 +22,8 @@ const fornecedoresExibicao = computed(() => {
 })
 
 onMounted(() => {
-  if (!store.state.fornecedores.length) {
-    store.dispatch('fetchFornecedores')
-  }
-  if (!store.state.fornecedoresSimples.length) {
-    store.dispatch('fetchFornecedoresDropdownList')
-  }
+  store.dispatch('fetchFornecedores')
+  store.dispatch('fetchFornecedoresDropdownList')
 })
 
 const onFornecedorCreated = () => {
